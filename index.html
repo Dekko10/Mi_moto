@@ -249,4 +249,583 @@
             <!-- MENÚ DESPLEGABLE DE FILTROS -->
             <div class="compact-filters">
               <label for="maintFilterSelect" class="muted-hint" style="margin: 0; font-weight: 600;">Filtrar historial por categoría:</label>
-              <select id="maintFilterSelect" class="tag-
+              <select id="maintFilterSelect" class="tag-filter" style="max-width: 280px;">
+                <option value="todos">Todos los mantenimientos</option>
+                <option value="general">Mantenimiento General</option>
+                <option value="aceite">Aceite de motor</option>
+                <option value="filtro_aceite">Filtro de aceite</option>
+                <option value="filtro_aire">Filtro de aire</option>
+                <option value="arrastre">Kit de arrastre / Cadena</option>
+                <option value="frenos">Frenos / Pastillas</option>
+                <option value="llantas">Llantas / Presión</option>
+                <option value="bujia">Bujía / Encendido</option>
+                <option value="refrigerante">Refrigerante</option>
+                <option value="electrico">Sistema eléctrico / Batería</option>
+                <option value="otro">Otro arreglo</option>
+              </select>
+            </div>
+
+            <div id="invoicesListContainer" class="lists-container"></div>
+          </section>
+
+          <!-- 03. GASOLINA (TIEMPO + DISTANCIA) -->
+          <section id="view-gasolina" class="view-section" hidden>
+            <div class="catalog-header">
+              <div>
+                <div class="eyebrow">AUTONOMÍA POR TANQUEADA · TIEMPO Y DISTANCIA</div>
+                <h1 class="page-title sheet-title">Control de Gasolina</h1>
+                <p class="sheet-subtitle" style="margin-bottom: 0;">
+                  Calcula automáticamente cuántos kilómetros y cuántos días te dura cada tanqueada entre recargas.
+                </p>
+              </div>
+              <button type="button" class="new-page compact-add-btn" id="btnOpenFuelModal">
+                <span class="plus">+</span>Registrar tanqueada
+              </button>
+            </div>
+
+            <div class="stats-strip" id="fuelStatsStrip"></div>
+            <div id="fuelLogsContainer" class="lists-container"></div>
+          </section>
+
+          <!-- 04. SOBRE TU MOTO (FICHA TÉCNICA + DESMONTAJE + ADICIONALES DIDÁCTICOS) -->
+          <section id="view-sobre_moto" class="view-section" hidden>
+            <div class="catalog-header">
+              <div>
+                <div class="eyebrow">ESPECIFICACIONES OFICIALES, MANUAL Y ACCESOS</div>
+                <h1 class="page-title sheet-title">Sobre tu moto</h1>
+                <p class="sheet-subtitle" style="margin-bottom: 0;">
+                  Consulta la tabla técnica completa, guías de desmontaje paso a paso y el manual didáctico ilustrado.
+                </p>
+              </div>
+            </div>
+
+            <!-- SUBNAVEGACIÓN DE SOBRE TU MOTO -->
+            <div class="compact-filters" style="margin-bottom: 20px;">
+              <div class="status-pills" id="sobreMotoTabs">
+                <button type="button" class="pill-btn active" data-sobre-tab="ficha">Ficha Técnica</button>
+                <button type="button" class="pill-btn" data-sobre-tab="adicionales">Adicionales (Manual Didáctico)</button>
+                <button type="button" class="pill-btn" data-sobre-tab="desmontaje">Desmontaje y Tapas</button>
+                <button type="button" class="pill-btn" data-sobre-tab="comunidad">Consejos de Propietarios</button>
+              </div>
+            </div>
+
+            <!-- TAB A: FICHA TÉCNICA EN TABLAS -->
+            <div id="sobreTab-ficha" class="sobre-tab-panel">
+              <div id="fichaTecnicaTablesContainer" class="lists-container"></div>
+            </div>
+
+            <!-- TAB B: ADICIONALES (MANUAL DIDÁCTICO CON DIBUJOS Y BUSCADOR EXCLUSIVO) -->
+            <div id="sobreTab-adicionales" class="sobre-tab-panel" hidden>
+              <div class="code-importer-box" style="margin-bottom: 18px;">
+                <div class="eyebrow" style="margin-bottom: 8px;">BUSCADOR DEL MANUAL Y PIEZAS</div>
+                <div class="search-input-wrap" style="margin-top: 0;">
+                  <span class="search-icon">⌕</span>
+                  <input type="text" id="manualSearchInput" class="search-input" placeholder="Buscar testigo VVA, fusibles, torque, bujía, tablero, cadena..." />
+                  <button type="button" id="btnClearManualSearch" class="clear-search" hidden aria-label="Limpiar búsqueda">×</button>
+                </div>
+                <div class="search-summary" id="manualSearchSummary"></div>
+              </div>
+
+              <div id="manualAdicionalesContainer" class="lists-container"></div>
+            </div>
+
+            <!-- TAB C: DESMONTAJE Y ACCESOS -->
+            <div id="sobreTab-desmontaje" class="sobre-tab-panel" hidden>
+              <div class="compact-filters">
+                <div class="status-pills" id="disassemblyFilterPills"></div>
+                <button type="button" class="file-action" id="btnOpenDisassemblyModal">+ Agregar guía</button>
+              </div>
+              <div id="disassemblyGuidesContainer" class="lists-container"></div>
+            </div>
+
+            <!-- TAB D: EXPERIENCIA DE PROPIETARIOS -->
+            <div id="sobreTab-comunidad" class="sobre-tab-panel" hidden>
+              <div class="block-header">
+                <span class="eyebrow">RECOMENDACIONES VERIFICADAS DEL MODELO</span>
+                <button type="button" class="file-action" id="btnAddManualTip">+ Agregar nota personal</button>
+              </div>
+              <div id="communityTipsList" class="lists-container"></div>
+            </div>
+          </section>
+
+          <!-- 05. CONFIGURACIÓN CENTRALIZADA -->
+          <section id="view-configuracion" class="view-section" hidden>
+            <div class="catalog-header">
+              <div>
+                <div class="eyebrow">AJUSTES, PERFIL, DOCUMENTOS Y RESPALDO</div>
+                <h1 class="page-title sheet-title">Configuración</h1>
+                <p class="sheet-subtitle" style="margin-bottom: 0;">
+                  Administra tus datos personales, foto de perfil, documentos legales, apariencia, motos del garaje y respaldos.
+                </p>
+              </div>
+            </div>
+
+            <!-- PESTAÑAS INTERNAS DE CONFIGURACIÓN -->
+            <div class="compact-filters" style="margin-bottom: 20px;">
+              <div class="status-pills" id="configTabs">
+                <button type="button" class="pill-btn active" data-config-tab="mis_datos">Mis datos</button>
+                <button type="button" class="pill-btn" data-config-tab="documentos">Documentos</button>
+                <button type="button" class="pill-btn" data-config-tab="garaje">Mis motos y Apariencia</button>
+                <button type="button" class="pill-btn" data-config-tab="respaldo">Exportar / Importar</button>
+              </div>
+            </div>
+
+            <!-- CONFIG TAB 1: MIS DATOS (PERFIL + DATOS DE PROPIETARIO Y MATRÍCULA) -->
+            <div id="configTab-mis_datos" class="config-tab-panel">
+              <form id="privateDataForm" class="code-importer-box modal-body">
+                <div class="block-header" style="margin-bottom: 12px;">
+                  <span class="eyebrow">PERFIL DE USUARIO (BARRA SUPERIOR)</span>
+                  <div style="display: flex; gap: 6px;">
+                    <button type="button" class="file-action" id="btnTogglePrivacyMask">Ocultar datos</button>
+                    <button type="button" class="file-action" id="btnCopyPrivateSheet">Copiar ficha</button>
+                  </div>
+                </div>
+
+                <div class="profile-editor-row">
+                  <div class="profile-preview-avatar" id="configAvatarPreview">P</div>
+                  <div style="flex: 1;">
+                    <label for="userProfileName" style="margin-top: 0;">Tu nombre o apodo (visible arriba a la derecha)</label>
+                    <input type="text" id="userProfileName" placeholder="Ej. Dekko" />
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                      <button type="button" class="file-action" id="btnUploadAvatar">Subir foto de perfil</button>
+                      <button type="button" class="file-action" id="btnRemoveAvatar">Quitar foto</button>
+                      <input type="file" id="avatarFileInput" accept="image/*" hidden />
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="soft-divider" />
+
+                <div class="eyebrow" style="margin-bottom: 8px;">DATOS PRIVADOS DE LA MOTO (SOLO LOCAL)</div>
+                <div class="two-cols">
+                  <div>
+                    <label for="privOwnerName">Nombre completo del titular</label>
+                    <input type="text" id="privOwnerName" placeholder="Nombre en tarjeta de propiedad" />
+                  </div>
+                  <div>
+                    <label for="privOwnerId">Cédula / Documento de identidad</label>
+                    <input type="text" id="privOwnerId" placeholder="Número de documento" />
+                  </div>
+                </div>
+
+                <div class="two-cols">
+                  <div>
+                    <label for="privPlate">Placa</label>
+                    <input type="text" id="privPlate" placeholder="Ej. ABC12D" style="text-transform: uppercase;" />
+                  </div>
+                  <div>
+                    <label for="privPurchaseDate">Fecha de matrícula / compra (calcula Tecnomecánica)</label>
+                    <input type="date" id="privPurchaseDate" />
+                  </div>
+                </div>
+
+                <div class="two-cols">
+                  <div>
+                    <label for="privChassis">Serial de chasis (VIN)</label>
+                    <input type="text" id="privChassis" placeholder="Número de chasis / VIN" style="text-transform: uppercase;" />
+                  </div>
+                  <div>
+                    <label for="privEngine">Serial de motor</label>
+                    <input type="text" id="privEngine" placeholder="Número de motor" style="text-transform: uppercase;" />
+                  </div>
+                </div>
+
+                <div class="two-cols">
+                  <div>
+                    <label for="privColor">Color registrado</label>
+                    <input type="text" id="privColor" placeholder="Ej. Negro / Azul" />
+                  </div>
+                  <div>
+                    <label for="privEmergency">Aseguradora / Teléfono grúa</label>
+                    <input type="text" id="privEmergency" placeholder="Ej. Asistencia #322" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="privNotes">Notas privadas adicionales</label>
+                  <textarea id="privNotes" rows="2" placeholder="Código de llave, taller de confianza..."></textarea>
+                </div>
+
+                <div class="modal-footer-actions">
+                  <span class="muted-hint" id="privSavedStatus">Guardado localmente en este navegador.</span>
+                  <button type="submit" class="new-page compact-add-btn">Guardar mis datos</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- CONFIG TAB 2: DOCUMENTOS -->
+            <div id="configTab-documentos" class="config-tab-panel" hidden>
+              <div class="block-header">
+                <div>
+                  <span class="eyebrow">DOCUMENTOS LEGALES Y VIGENCIAS</span>
+                  <p class="muted-hint" style="margin: 4px 0 0;">Registra SOAT, impuestos o pólizas. La primera Tecnomecánica se calcula automáticamente a los 2 años de la fecha de matrícula.</p>
+                </div>
+                <button type="button" class="new-page compact-add-btn" id="btnOpenDocModal">
+                  <span class="plus">+</span>Agregar documento
+                </button>
+              </div>
+              <div id="documentsListContainer" class="lists-container"></div>
+            </div>
+
+            <!-- CONFIG TAB 3: MIS MOTOS, APARIENCIA Y ELIMINAR -->
+            <div id="configTab-garaje" class="config-tab-panel" hidden>
+              <div class="code-importer-box" style="margin-bottom: 16px;">
+                <div class="list-card-header" style="margin-bottom: 0;">
+                  <div>
+                    <span class="eyebrow">APARIENCIA DE LA INTERFAZ</span>
+                    <h3 class="list-card-title" style="margin-top: 4px;">Tema Claro / Oscuro</h3>
+                    <p class="list-card-desc">Cambia el esquema visual de toda la bitácora.</p>
+                  </div>
+                  <button type="button" class="file-action" id="btnToggleTheme">Cambiar tema</button>
+                </div>
+              </div>
+
+              <div class="code-importer-box" style="margin-bottom: 16px;">
+                <div class="list-card-header">
+                  <div>
+                    <span class="eyebrow">GARAJE DE MOTOCICLETAS</span>
+                    <h3 class="list-card-title" style="margin-top: 4px;">Cambiar o agregar motocicleta</h3>
+                    <p class="list-card-desc">Selecciona cuál moto administrar o importa una nueva mediante JSON de IA.</p>
+                  </div>
+                  <button type="button" class="new-page compact-add-btn" id="btnConfigAddBike">+ Agregar nueva moto</button>
+                </div>
+                <div id="configBikesList" class="lists-container"></div>
+              </div>
+
+              <div class="code-importer-box danger-zone-box">
+                <div class="list-card-header" style="margin-bottom: 0;">
+                  <div>
+                    <span class="eyebrow" style="color: var(--danger-ink);">ZONA DE PELIGRO</span>
+                    <h3 class="list-card-title" style="margin-top: 4px;">Eliminar motocicleta activa</h3>
+                    <p class="list-card-desc">Elimina permanentemente la moto actual y todos sus mantenimientos y tanqueadas.</p>
+                  </div>
+                  <button type="button" class="delete-button" style="border: 1px solid var(--danger-border); padding: 8px 12px;" id="btnDeleteCurrentBike">Eliminar esta moto</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONFIG TAB 4: EXPORTAR E IMPORTAR -->
+            <div id="configTab-respaldo" class="config-tab-panel" hidden>
+              <div class="code-importer-box">
+                <span class="eyebrow">COPIA DE SEGURIDAD COMPLETA</span>
+                <h3 class="list-card-title" style="margin-top: 6px;">Exportar e Importar datos</h3>
+                <p class="sheet-subtitle" style="margin-top: 6px;">
+                  Descarga un archivo <code>.json</code> con todas tus motos, perfil, mantenimientos, tanqueadas y documentos, o restaura un respaldo previo.
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <button type="button" class="new-page compact-add-btn" id="btnExportBackup">↓ Exportar respaldo (.json)</button>
+                  <button type="button" class="file-action" id="btnImportBackup">↑ Importar respaldo (.json)</button>
+                  <input type="file" id="backupFileInput" accept=".json,application/json" hidden />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PIE DE HOJA LIMPIO -->
+        <footer class="page-footer">
+          <div class="footer-left">
+            <span>Mi Moto · Bitácora Técnica</span>
+            <span id="footerBikeLabel">Sin vehículo activo</span>
+          </div>
+          <span class="muted-hint">100% Local y Privado</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- BARRA INFERIOR MÓVIL ÚNICA (SILUETAS MINIMALISTAS UNIFORMES) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+    <button type="button" class="mobile-nav-btn active" data-view="resumen">
+      <span class="m-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect x="3" y="3" width="8" height="8" rx="2"/>
+          <rect x="13" y="3" width="8" height="8" rx="2"/>
+          <rect x="3" y="13" width="8" height="8" rx="2"/>
+          <rect x="13" y="13" width="8" height="8" rx="2"/>
+        </svg>
+      </span>
+      <span>Resumen</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="mantenimiento">
+      <span class="m-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21.7 6.3a1 1 0 0 0-1.4 0l-2.6 2.6-2.6-2.6 2.6-2.6a1 1 0 0 0 0-1.4A6 6 0 0 0 10.2 10l-6.9 6.9a2.1 2.1 0 0 0 3 3l6.9-6.9a6 6 0 0 0 8.5-6.7z"/>
+        </svg>
+      </span>
+      <span>Taller</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="gasolina">
+      <span class="m-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.5C12 2.5 5.5 9.6 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 9.6 12 2.5 12 2.5z"/>
+        </svg>
+      </span>
+      <span>Gasolina</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="sobre_moto">
+      <span class="m-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 5v2h8V7H8zm0 4v2h8v-2H8zm0 4v2h5v-2H8z"/>
+        </svg>
+      </span>
+      <span>Tu Moto</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-view="configuracion">
+      <span class="m-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.4 13c.04-.32.07-.66.07-1s-.03-.68-.07-1l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.73-1l-.38-2.65A.5.5 0 0 0 13.93 2h-4a.5.5 0 0 0-.49.42l-.38 2.65c-.63.26-1.21.6-1.73 1l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64L4.46 11c-.04.32-.07.66-.07 1s.03.68.07 1l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.1.74 1.73 1l.38 2.65c.05.24.25.42.49.42h4c.24 0 .44-.18.49-.42l.38-2.65c.63-.26 1.21-.6 1.73-1l2.49 1a.5.5 0 0 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
+        </svg>
+      </span>
+      <span>Config</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: KILOMETRAJE RÁPIDO -->
+  <div class="modal-backdrop" id="modalOdometer" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">ODÓMETRO</div>
+          <h2>Actualizar kilometraje</h2>
+        </div>
+        <button type="button" class="clear-search modal-close" data-close-modal="modalOdometer">×</button>
+      </div>
+      <form id="formOdometer" class="modal-body">
+        <label for="inputNewOdometer">Kilometraje actual en tablero (km)</label>
+        <input type="text" inputmode="numeric" id="inputNewOdometer" required />
+        <p class="muted-hint" id="odometerCurrentHint" style="margin-top: 8px;"></p>
+        <div class="modal-footer-actions">
+          <div class="modal-right-btns">
+            <button type="button" class="file-action" data-close-modal="modalOdometer">Cancelar</button>
+            <button type="submit" class="new-page save-modal-btn">Guardar km</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO MANTENIMIENTO / FACTURA -->
+  <div class="modal-backdrop" id="modalInvoice" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">REGISTRO DE MANTENIMIENTO</div>
+          <h2>Registrar servicio o factura</h2>
+        </div>
+        <button type="button" class="clear-search modal-close" data-close-modal="modalInvoice">×</button>
+      </div>
+      <form id="formInvoice" class="modal-body">
+        <div class="two-cols">
+          <div>
+            <label for="invDate">Fecha</label>
+            <input type="date" id="invDate" required />
+          </div>
+          <div>
+            <label for="invKm">Kilometraje al momento (km)</label>
+            <input type="text" inputmode="numeric" id="invKm" required />
+          </div>
+        </div>
+
+        <div class="two-cols">
+          <div>
+            <label for="invServiceMode">Modalidad de registro</label>
+            <select id="invServiceMode" class="tag-filter">
+              <option value="general">Mantenimiento General (checklist desplegable)</option>
+              <option value="individual">Arreglo / Repuesto puntual</option>
+            </select>
+          </div>
+          <div>
+            <label for="invWorkshop">Taller o lugar (opcional)</label>
+            <input type="text" id="invWorkshop" placeholder="Ej. Yamaha / Hecho en casa" />
+          </div>
+        </div>
+
+        <!-- PANEL DESPLEGABLE AUTOMÁTICO PARA MANTENIMIENTO GENERAL -->
+        <div id="generalChecklistPanel" class="general-checklist-box">
+          <div class="eyebrow" style="margin-bottom: 6px;">SELECCIONA LO QUE SE REALIZÓ EN ESTE MANTENIMIENTO GENERAL</div>
+          <p class="muted-hint" style="margin: 0 0 10px;">Marca los procedimientos ejecutados para actualizar sus alertas individuales:</p>
+          <div id="generalChecklistItems" class="checklist-grid"></div>
+          <div style="margin-top: 10px;">
+            <label for="generalTotalCost">Costo total del Mantenimiento General ($)</label>
+            <input type="text" inputmode="numeric" id="generalTotalCost" placeholder="Ej. 185000" />
+          </div>
+        </div>
+
+        <!-- PANEL DE ÍTEMS INDIVIDUALES -->
+        <div id="individualItemsPanel" class="form-group" hidden>
+          <div class="rating-label-row">
+            <label style="margin: 0;">Arreglos / Repuestos en esta factura</label>
+            <button type="button" class="file-action" id="btnAddInvoiceItem">+ Agregar ítem</button>
+          </div>
+          <div id="invoiceItemsBuilder" style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;"></div>
+        </div>
+
+        <label for="invNotes">Observaciones generales (opcional)</label>
+        <textarea id="invNotes" rows="2" placeholder="Marca de aceite usada, estado de pastillas, recomendaciones..."></textarea>
+
+        <div class="modal-footer-actions">
+          <strong id="invLiveTotal" style="font-family: Georgia, serif; font-size: 16px;">Total: $0</strong>
+          <div class="modal-right-btns">
+            <button type="button" class="file-action" data-close-modal="modalInvoice">Cancelar</button>
+            <button type="submit" class="new-page save-modal-btn">Guardar mantenimiento</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR TANQUEADA -->
+  <div class="modal-backdrop" id="modalFuel" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">BITÁCORA DE COMBUSTIBLE</div>
+          <h2>Registrar tanqueada</h2>
+        </div>
+        <button type="button" class="clear-search modal-close" data-close-modal="modalFuel">×</button>
+      </div>
+      <form id="formFuel" class="modal-body">
+        <div class="two-cols">
+          <div>
+            <label for="fuelDate">Fecha de la tanqueada</label>
+            <input type="date" id="fuelDate" required />
+          </div>
+          <div>
+            <label for="fuelKm">Kilometraje al tanquear (km)</label>
+            <input type="text" inputmode="numeric" id="fuelKm" required />
+          </div>
+        </div>
+
+        <div class="two-cols">
+          <div>
+            <label for="fuelLevel">Nivel del tanque antes de llenar</label>
+            <select id="fuelLevel" class="tag-filter">
+              <option value="25">~25% (Un cuarto de tanque)</option>
+              <option value="15">Reserva (~10% - 15%)</option>
+              <option value="50">~50% (Medio tanque)</option>
+              <option value="75">~75% (Tres cuartos)</option>
+              <option value="0">Tanque casi vacío (~0% - 5%)</option>
+            </select>
+          </div>
+          <div>
+            <label for="fuelFullTank">Tipo de recarga</label>
+            <select id="fuelFullTank" class="tag-filter">
+              <option value="full">Tanque lleno (referencia completa)</option>
+              <option value="partial">Tanqueo parcial</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="fuelCost">Valor pagado (OPCIONAL — no afecta el balance de taller)</label>
+        <input type="text" inputmode="numeric" id="fuelCost" placeholder="Déjalo vacío si no deseas anotar precio" />
+
+        <label for="fuelNotes">Estación o tipo de gasolina (opcional)</label>
+        <input type="text" id="fuelNotes" placeholder="Ej. Corriente / Extra" />
+
+        <div class="modal-footer-actions">
+          <div class="modal-right-btns">
+            <button type="button" class="file-action" data-close-modal="modalFuel">Cancelar</button>
+            <button type="submit" class="new-page save-modal-btn">Guardar tanqueada</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DOCUMENTO / FECHA IMPORTANTE -->
+  <div class="modal-backdrop" id="modalDoc" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">DOCUMENTACIÓN Y FECHAS</div>
+          <h2>Agregar documento o fecha clave</h2>
+        </div>
+        <button type="button" class="clear-search modal-close" data-close-modal="modalDoc">×</button>
+      </div>
+      <form id="formDoc" class="modal-body">
+        <label for="docType">Documento o evento</label>
+        <select id="docType" class="tag-filter">
+          <option value="SOAT">SOAT</option>
+          <option value="Revisión Técnico-Mecánica">Revisión Técnico-Mecánica</option>
+          <option value="Impuesto Vehicular">Impuesto Vehicular</option>
+          <option value="Licencia de Conducción">Licencia de Conducción</option>
+          <option value="Seguro Todo Riesgo">Seguro Todo Riesgo</option>
+          <option value="Otro vencimiento">Otro vencimiento importante</option>
+        </select>
+
+        <label for="docCustomTitle">Nombre personalizado o número de póliza (opcional)</label>
+        <input type="text" id="docCustomTitle" placeholder="Ej. SOAT 2027 - Póliza #..." />
+
+        <div class="two-cols">
+          <div>
+            <label for="docIssueDate">Fecha de expedición (opcional)</label>
+            <input type="date" id="docIssueDate" />
+          </div>
+          <div>
+            <label for="docExpiryDate">Fecha de vencimiento</label>
+            <input type="date" id="docExpiryDate" required />
+          </div>
+        </div>
+
+        <label for="docCost">Costo del trámite (opcional)</label>
+        <input type="text" inputmode="numeric" id="docCost" placeholder="Ej. 280000" />
+
+        <div class="modal-footer-actions">
+          <div class="modal-right-btns">
+            <button type="button" class="file-action" data-close-modal="modalDoc">Cancelar</button>
+            <button type="submit" class="new-page save-modal-btn">Guardar documento</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR GUÍA DE DESMONTAJE -->
+  <div class="modal-backdrop" id="modalDisassembly" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">DESMONTAJE Y ACCESOS</div>
+          <h2>Nueva guía de desmontaje</h2>
+        </div>
+        <button type="button" class="clear-search modal-close" data-close-modal="modalDisassembly">×</button>
+      </div>
+      <form id="formDisassembly" class="modal-body">
+        <div class="two-cols">
+          <div>
+            <label for="disCategory">Apartado</label>
+            <select id="disCategory" class="tag-filter">
+              <option value="Sillín">Sillín</option>
+              <option value="Tapas laterales">Tapas laterales</option>
+              <option value="Batería y Fusibles">Batería y Fusibles</option>
+              <option value="Filtro de aire">Filtro de aire</option>
+              <option value="Carenado / Farola">Carenado / Farola</option>
+              <option value="Otros accesos">Otros accesos</option>
+            </select>
+          </div>
+          <div>
+            <label for="disTools">Herramientas necesarias</label>
+            <input type="text" id="disTools" placeholder="Ej. Llave de encendido, Allen 5mm" />
+          </div>
+        </div>
+
+        <label for="disTitle">Título de la guía</label>
+        <input type="text" id="disTitle" required placeholder="Ej. Cómo retirar el sillín" />
+
+        <label for="disSteps">Pasos (uno por línea)</label>
+        <textarea id="disSteps" rows="5" required placeholder="1. Ubica la cerradura lateral...&#10;2. Gira la llave..."></textarea>
+
+        <div class="modal-footer-actions">
+          <div class="modal-right-btns">
+            <button type="button" class="file-action" data-close-modal="modalDisassembly">Cancelar</button>
+            <button type="submit" class="new-page save-modal-btn">Guardar guía</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
