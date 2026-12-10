@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-moto-v1';
+const CACHE_NAME = 'mi-moto-v2';
 const ASSETS = [
   './',
   './index.html',
