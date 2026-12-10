@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#647765"/>
+  <rect x="36" y="36" width="440" height="440" rx="86" fill="none" stroke="#edf1eb" stroke-opacity="0.28" stroke-width="8"/>
+  <!-- Minimalist motorcycle wheel + handlebars / M emblem -->
+  <circle cx="164" cy="332" r="54" fill="none" stroke="#fffefa" stroke-width="20"/>
+  <circle cx="164" cy="332" r="12" fill="#fffefa"/>
+  <circle cx="352" cy="332" r="54" fill="none" stroke="#fffefa" stroke-width="20"/>
+  <circle cx="352" cy="332" r="12" fill="#fffefa"/>
+  <path d="M164 332 L222 232 L292 232 L352 332 M222 232 L198 186 L168 186 M292 232 L316 178 L348 178 M208 268 L296 268"
+        fill="none" stroke="#fffefa" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
