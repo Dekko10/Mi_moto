@@ -21,11 +21,6 @@ mi-moto/
         ├── icon.svg         # Ícono vectorial de la aplicación
         ├── icon-192.png     # Ícono PWA para Android (192x192)
         └── icon-512.png     # Ícono PWA de alta resolución (512x512)
-```
-
-> **Nota técnica:** `index.html`, `manifest.json` y `sw.js` se mantienen en la raíz para que **GitHub Pages** publique el sitio directamente y el *Service Worker* tenga alcance sobre todas las subcarpetas (`css/`, `js/` y `assets/`).
-
----
 
 ## Características principales
 
@@ -53,8 +48,6 @@ mi-moto/
 6. **Documentos, Fechas Clave y Modo Oscuro:**
    - Control de vencimientos para **SOAT**, **Revisión Técnico-Mecánica**, impuestos, licencia o pólizas con alertas automáticas en el inicio.
    - Interruptor **🌙 Oscuro / ☀️ Claro** en la barra superior y exportación/importación de respaldos completos en `.json`.
-
-)
 
 1. Abre tu enlace de GitHub Pages desde **Google Chrome** en Android.
 2. Toca el menú de tres puntos (`⋮`) arriba a la derecha.
