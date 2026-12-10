@@ -1300,7 +1300,7 @@ button {
     height: auto;
     min-height: 100%;
     overflow-x: hidden;
-    padding-bottom: 68px;
+    padding-bottom: 84px;
   }
 
   .app-shell {
@@ -1310,51 +1310,43 @@ button {
     width: 100%;
   }
 
+  /* Encabezado compacto sin barra de navegación superior duplicada */
   .sidebar {
     width: 100%;
     flex: 0 0 auto;
     min-height: 0;
-    padding: 16px 16px 12px;
+    padding: 12px 16px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .brand {
-    margin-bottom: 14px;
+    margin-bottom: 0;
+    padding: 0;
   }
 
   .new-page {
-    width: 100%;
+    width: auto;
+    padding: 8px 12px;
+    font-size: 12px;
     text-align: center;
   }
 
-  .pages-heading {
-    margin: 14px 4px 7px;
+  #garageSelectorWrap {
+    width: 100%;
   }
 
-  .page-list {
-    display: flex;
-    flex-direction: row;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 2px 0 6px;
-    gap: 6px;
-    -webkit-overflow-scrolling: touch;
+  #garageSelectorWrap .section-label {
+    margin: 2px 2px 6px;
   }
 
-  .page-item {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 118px;
-    padding: 8px 11px;
-    border: 1px solid var(--line);
-    background: var(--paper);
-  }
-
-  .page-item.active {
-    border-color: var(--accent);
-  }
-
+  .pages-heading,
+  .page-list,
   .sidebar-bottom {
     display: none;
   }
@@ -1366,10 +1358,10 @@ button {
   .topbar {
     width: 100%;
     max-width: 100%;
-    min-height: 54px;
+    min-height: 52px;
     height: auto;
     flex: 0 0 auto;
-    padding: 10px 14px;
+    padding: 8px 16px;
     justify-content: space-between;
     gap: 8px;
     background: var(--bg);
@@ -1415,6 +1407,7 @@ button {
     padding: 9px 12px;
   }
 
+  /* Barra inferior única, ligeramente más amplia y con siluetas monocromáticas */
   .mobile-bottom-nav {
     position: fixed;
     left: 0;
@@ -1423,38 +1416,43 @@ button {
     z-index: 150;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
     background: var(--sidebar);
     border-top: 1px solid var(--line);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.07);
   }
 
   .mobile-nav-btn {
     border: 0;
     background: transparent;
-    color: var(--muted);
+    color: var(--ink-soft);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    font-size: 10px;
-    padding: 5px 2px;
-    border-radius: 8px;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 7px 4px;
+    border-radius: 10px;
     cursor: pointer;
+    transition: background .15s, color .15s;
   }
 
   .mobile-nav-btn .m-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 17px;
+    height: 21px;
+    color: inherit;
   }
 
   .mobile-nav-btn .m-icon svg {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     display: block;
+    fill: currentColor;
   }
 
   .mobile-nav-btn.active {
