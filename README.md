@@ -54,17 +54,7 @@ mi-moto/
    - Control de vencimientos para **SOAT**, **Revisión Técnico-Mecánica**, impuestos, licencia o pólizas con alertas automáticas en el inicio.
    - Interruptor **🌙 Oscuro / ☀️ Claro** en la barra superior y exportación/importación de respaldos completos en `.json`.
 
----
-
-## Cómo publicar en GitHub Pages
-
-1. Crea un repositorio nuevo en GitHub (por ejemplo, `mi-moto`).
-2. Descomprime el archivo `.zip` y sube todo el contenido de la carpeta `mi-moto/` a la raíz de tu repositorio (`index.html` debe quedar en la raíz).
-3. Ve a **Settings → Pages** en tu repositorio.
-4. En **Source**, selecciona **Deploy from a branch**, elige la rama `main` y la carpeta `/ (root)`, y pulsa **Save**.
-5. En unos segundos tendrás tu enlace activo en `https://tu-usuario.github.io/mi-moto/`.
-
-## Cómo instalar en Android (PWA)
+)
 
 1. Abre tu enlace de GitHub Pages desde **Google Chrome** en Android.
 2. Toca el menú de tres puntos (`⋮`) arriba a la derecha.
