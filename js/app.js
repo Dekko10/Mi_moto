@@ -195,7 +195,7 @@
   function updateThemeButton() {
     const isDark = document.documentElement.dataset.theme === 'dark';
     const btn = document.getElementById('btnToggleTheme');
-    if (btn) btn.textContent = isDark ? '☀️ Cambiar a Claro' : '🌙 Cambiar a Oscuro';
+    if (btn) btn.textContent = isDark ? 'Cambiar a modo Claro' : 'Cambiar a modo Oscuro';
   }
 
   function toggleTheme() {
@@ -418,12 +418,10 @@ REGLAS OBLIGATORIAS:
     const odo = Number(bike.odometer) || 0;
     const oilInterval = Number(bike.oilIntervalKm) || 3000;
 
-    // 1. Verificar Mantenimiento General (hitos cada 5.000 km: 5k, 10k, 15k...)
     const lastGeneral = getLastServiceKmForCategories(bike, ['general']);
     const currentMilestone = Math.floor(odo / 5000) * 5000;
     const generalPending = currentMilestone >= 5000 && lastGeneral.lastKm < (currentMilestone - 500);
 
-    // 2. Verificar ítems individuales según el manual
     const componentChecks = [
       {
         key: 'aceite',
@@ -489,7 +487,6 @@ REGLAS OBLIGATORIAS:
       const nextTargetKm = lastKm + chk.intervalKm;
       const remainingKm = nextTargetKm - odo;
 
-      // Verificar también tiempo (6 meses = 180 días para servicios periódicos)
       let overdueByTime = false;
       if (lastDate && chk.intervalKm >= 3000) {
         const elapsedDays = daysBetween(lastDate, todayISO());
@@ -534,7 +531,6 @@ REGLAS OBLIGATORIAS:
     const modelYear = parseInt(bike.anio, 10);
     const currentYear = new Date().getFullYear();
 
-    // Si hay fecha de matrícula/compra registrada (ej. YYYY-MM-DD)
     const regDate = parseISODate(purchaseDate);
     if (regDate) {
       const firstDue = new Date(regDate.getFullYear() + 2, regDate.getMonth(), regDate.getDate());
@@ -569,7 +565,6 @@ REGLAS OBLIGATORIAS:
       }
     }
 
-    // Si aún no ha ingresado la fecha exacta, pero el modelo es reciente (ej. 2026 o 2027)
     if (!isNaN(modelYear) && modelYear >= currentYear) {
       return {
         status: 'optimo',
@@ -658,27 +653,22 @@ REGLAS OBLIGATORIAS:
     if (diagramId === 'tablero_mandos') {
       return `
         <div class="manual-diagram-box">
-          <svg viewBox="0 0 540 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama tablero LCD Yamaha MT-15">
+          <svg viewBox="0 0 540 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama tablero LCD">
             <rect x="30" y="18" width="480" height="145" rx="22" stroke="currentColor" stroke-width="2.2" fill="var(--sidebar)"/>
             <rect x="52" y="34" width="436" height="112" rx="14" stroke="var(--accent)" stroke-width="1.5" fill="var(--paper)"/>
-            <!-- Barra RPM -->
             <rect x="72" y="48" width="260" height="14" rx="4" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1"/>
             <rect x="72" y="48" width="185" height="14" rx="4" fill="var(--accent)"/>
             <text x="74" y="75" fill="currentColor" font-size="10" font-family="monospace">RPM: 0 ---- 4 ---- 7.4 (VVA) ---- 11k</text>
-            <!-- Testigo VVA -->
             <rect x="348" y="46" width="52" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
             <text x="374" y="61" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="bold" font-family="sans-serif">VVA</text>
-            <!-- Velocímetro y Marcha -->
             <text x="150" y="122" text-anchor="middle" fill="currentColor" font-size="38" font-weight="bold" font-family="monospace">084</text>
             <text x="205" y="122" fill="var(--muted)" font-size="11" font-family="sans-serif">km/h</text>
             <rect x="255" y="88" width="42" height="42" rx="8" stroke="currentColor" stroke-width="1.5"/>
             <text x="276" y="116" text-anchor="middle" fill="currentColor" font-size="22" font-weight="bold" font-family="monospace">4</text>
-            <!-- Testigos laterales -->
             <circle cx="430" cy="60" r="10" fill="var(--warn-bg)" stroke="var(--warn-ink)" stroke-width="1.3"/>
             <text x="430" y="63" text-anchor="middle" fill="var(--warn-ink)" font-size="8" font-weight="bold">ABS</text>
             <circle cx="462" cy="60" r="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>
             <text x="462" y="63" text-anchor="middle" fill="var(--accent-ink)" font-size="9" font-weight="bold">N</text>
-            <!-- Botones SEL / RESET -->
             <rect x="348" y="108" width="54" height="22" rx="6" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1.2"/>
             <text x="375" y="123" text-anchor="middle" fill="currentColor" font-size="10" font-weight="bold">SEL</text>
             <rect x="414" y="108" width="58" height="22" rx="6" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1.2"/>
@@ -693,7 +683,6 @@ REGLAS OBLIGATORIAS:
       return `
         <div class="manual-diagram-box">
           <svg viewBox="0 0 540 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama batería y caja de fusibles">
-            <!-- Batería -->
             <rect x="30" y="25" width="190" height="125" rx="12" fill="var(--sidebar)" stroke="currentColor" stroke-width="1.8"/>
             <text x="125" y="50" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">BATERÍA GTZ6V (12V 5Ah)</text>
             <rect x="48" y="66" width="64" height="36" rx="6" fill="var(--danger-bg)" stroke="var(--danger-ink)" stroke-width="1.4"/>
@@ -701,7 +690,6 @@ REGLAS OBLIGATORIAS:
             <rect x="136" y="66" width="66" height="36" rx="6" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1.4"/>
             <text x="169" y="88" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">(-) 1° Quitar</text>
             <text x="125" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">Ubicada directamente bajo el sillín</text>
-            <!-- Caja de fusibles -->
             <rect x="245" y="25" width="265" height="125" rx="12" fill="var(--sidebar)" stroke="var(--accent)" stroke-width="1.8"/>
             <text x="377" y="48" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">CAJA DE FUSIBLES (AMPERAJES)</text>
             <rect x="262" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="289" y="80" text-anchor="middle" fill="currentColor" font-size="10">15A Main</text>
@@ -730,9 +718,9 @@ REGLAS OBLIGATORIAS:
 
             <rect x="285" y="22" width="225" height="120" rx="12" fill="var(--sidebar)" stroke="var(--accent)" stroke-width="1.6"/>
             <text x="397" y="45" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">MANDO DERECHO</text>
-            <text x="303" y="72" fill="currentColor" font-size="11">• Arriba (✕): Corte de encendido (OFF)</text>
-            <text x="303" y="94" fill="currentColor" font-size="11">• Centro (Ω): Encendido listo (RUN)</text>
-            <text x="303" y="116" fill="currentColor" font-size="11">• Abajo (⚡): Arranque eléctrico (START)</text>
+            <text x="303" y="72" fill="currentColor" font-size="11">• Arriba: Corte de encendido (OFF)</text>
+            <text x="303" y="94" fill="currentColor" font-size="11">• Centro: Encendido listo (RUN)</text>
+            <text x="303" y="116" fill="currentColor" font-size="11">• Abajo: Arranque eléctrico (START)</text>
           </svg>
           <div class="manual-diagram-caption">Distribución ergonómica de controles en manillar izquierdo y derecho.</div>
         </div>
@@ -748,7 +736,7 @@ REGLAS OBLIGATORIAS:
           <circle cx="215" cy="95" r="24" stroke="currentColor" stroke-width="2"/>
           <line x1="75" y1="77" x2="215" y2="71" stroke="currentColor" stroke-width="2"/>
           <line x1="75" y1="113" x2="215" y2="119" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3"/>
-          <text x="145" y="102" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="bold">↕ 30.0 - 40.0 mm</text>
+          <text x="145" y="102" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="bold">30.0 - 40.0 mm</text>
 
           <rect x="280" y="22" width="230" height="120" rx="12" fill="var(--sidebar)" stroke="var(--accent)" stroke-width="1.6"/>
           <text x="395" y="46" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">VISOR DE ACEITE Y LLANTAS</text>
@@ -864,7 +852,6 @@ REGLAS OBLIGATORIAS:
     const totals = getMaintenanceTotals(bike);
     const fuel = getFuelAnalytics(bike);
 
-    // 1. BANNER SUPERIOR DE ALERTA DE MANTENIMIENTO GENERAL (5k, 10k, etc.) + COMPONENTES
     const banner = document.getElementById('topMaintenanceAlertBanner');
     if (evalAlerts.generalPending || evalAlerts.dueItems.length > 0) {
       banner.hidden = false;
@@ -891,7 +878,7 @@ REGLAS OBLIGATORIAS:
       banner.innerHTML = `
         <div class="smart-alert-header">
           <div>
-            <span class="status-badge ${isUrgent ? 'status-cancelado' : 'status-pausa'}">⚠ ALERTA DE MANTENIMIENTO PREVENTIVO</span>
+            <span class="status-badge ${isUrgent ? 'status-cancelado' : 'status-pausa'}">ALERTA DE MANTENIMIENTO PREVENTIVO</span>
             <h2 class="smart-alert-title">${escapeHtml(bannerTitle)}</h2>
             <p class="list-card-desc">${escapeHtml(bannerDesc)}</p>
           </div>
@@ -905,7 +892,6 @@ REGLAS OBLIGATORIAS:
       banner.hidden = true;
     }
 
-    // 2. TARJETAS DE MÉTRICAS
     document.getElementById('dashboardStats').innerHTML = `
       <div class="stat-card">
         <div class="stat-label">KILOMETRAJE ACTUAL</div>
@@ -929,7 +915,6 @@ REGLAS OBLIGATORIAS:
       </div>
     `;
 
-    // 3. TARJETA VISUAL DE TECNOMECÁNICA (RTM)
     const rtmBadgeClass = rtm.status === 'optimo'
       ? 'status-finalizado'
       : rtm.status === 'vencido'
@@ -946,7 +931,6 @@ REGLAS OBLIGATORIAS:
       ${!rtm.hasDate ? `<div style="margin-top: 8px;"><button type="button" class="file-action" data-go-config="mis_datos">Ingresar fecha de matrícula</button></div>` : ''}
     `;
 
-    // 4. BARRA DE ESTADO DEL ACEITE
     const oil = evalAlerts.oil;
     let barClass = '';
     let oilBadge = `<span class="status-badge status-finalizado">Óptimo (${oil.pct}% usado)</span>`;
@@ -969,7 +953,6 @@ REGLAS OBLIGATORIAS:
       <div class="muted-hint">Intervalo configurado: cada ${formatKm(bike.oilIntervalKm || 3000)}</div>
     `;
 
-    // 5. LISTA DE ALERTAS DE DOCUMENTOS Y PRÓXIMOS SERVICIOS
     const listAlerts = [];
     bike.documents.forEach(doc => {
       const days = daysUntil(doc.expiryDate);
@@ -1094,7 +1077,7 @@ REGLAS OBLIGATORIAS:
                   <strong>${escapeHtml(it.description)}</strong>
                   <div class="muted-hint" style="margin-top: 2px;">${escapeHtml(nextInfo)}</div>
                 </div>
-                ${it.cost ? `<strong>${formatMoney(it.cost)}</strong>` : '<span class="muted-hint">✓</span>'}
+                ${it.cost ? `<strong>${formatMoney(it.cost)}</strong>` : '<span class="muted-hint">Incluido</span>'}
               </div>
             `;
           }).join('')}
@@ -1182,7 +1165,6 @@ REGLAS OBLIGATORIAS:
       panel.hidden = panel.id !== `sobreTab-${sobreTab}`;
     });
 
-    // 1. TABLA OFICIAL DE FICHA TÉCNICA
     const fichaContainer = document.getElementById('fichaTecnicaTablesContainer');
     const fichaObj = bike.fichaTecnica || buildFichaTablesFromLegacyManual(bike.manual);
     fichaContainer.innerHTML = Object.entries(fichaObj).map(([sectionName, rows]) => `
@@ -1201,7 +1183,6 @@ REGLAS OBLIGATORIAS:
       </div>
     `).join('');
 
-    // 2. ADICIONALES: MANUAL DIDÁCTICO CON DIAGRAMAS Y BUSCADOR EXCLUSIVO
     const manualSections = (bike.manualAdicionales && bike.manualAdicionales.length)
       ? bike.manualAdicionales
       : DEFAULT_MANUAL_SECTIONS;
@@ -1255,7 +1236,6 @@ REGLAS OBLIGATORIAS:
       `).join('');
     }
 
-    // 3. DESMONTAJE Y ACCESOS
     const categories = ['Todas', ...new Set(bike.disassembly.map(d => d.categoria))];
     if (!categories.includes(disassemblyCategoryFilter)) {
       disassemblyCategoryFilter = 'Todas';
@@ -1279,7 +1259,7 @@ REGLAS OBLIGATORIAS:
             <div>
               <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
                 <span class="cat-badge">${escapeHtml(guide.categoria)}</span>
-                <span class="status-badge status-emision">🛠 ${escapeHtml(guide.herramientas)}</span>
+                <span class="status-badge status-emision">Herramientas: ${escapeHtml(guide.herramientas)}</span>
               </div>
               <h3 class="list-card-title">${escapeHtml(guide.titulo)}</h3>
             </div>
@@ -1292,7 +1272,6 @@ REGLAS OBLIGATORIAS:
       `).join('');
     }
 
-    // 4. CONSEJOS DE PROPIETARIOS
     const tipsList = document.getElementById('communityTipsList');
     if (!bike.tips.length) {
       tipsList.innerHTML = `<div class="empty-state-box">No hay recomendaciones registradas todavía.</div>`;
@@ -1301,7 +1280,7 @@ REGLAS OBLIGATORIAS:
         <article class="list-card">
           <div class="list-card-header" style="margin-bottom: 0;">
             <div>
-              <span class="status-badge status-finalizado" style="margin-bottom: 6px;">✓ ${escapeHtml(tip.consenso || 'Verificado')}</span>
+              <span class="status-badge status-finalizado" style="margin-bottom: 6px;">${escapeHtml(tip.consenso || 'Verificado')}</span>
               <h3 class="list-card-title">${escapeHtml(tip.titulo)}</h3>
               <p class="list-card-desc">${escapeHtml(tip.detalle)}</p>
             </div>
@@ -1322,7 +1301,6 @@ REGLAS OBLIGATORIAS:
       panel.hidden = panel.id !== `configTab-${configTab}`;
     });
 
-    // TAB 1: MIS DATOS
     const p = bike.privateData || {};
     const fields = [
       ['privOwnerName', p.ownerName],
@@ -1347,10 +1325,9 @@ REGLAS OBLIGATORIAS:
 
     const maskBtn = document.getElementById('btnTogglePrivacyMask');
     if (maskBtn) {
-      maskBtn.textContent = maskPrivateData ? '👁 Mostrar datos' : '👁 Ocultar datos';
+      maskBtn.textContent = maskPrivateData ? 'Mostrar datos' : 'Ocultar datos';
     }
 
-    // TAB 2: DOCUMENTOS
     const docContainer = document.getElementById('documentsListContainer');
     if (!bike.documents.length) {
       docContainer.innerHTML = `<div class="empty-state-box">No has agregado SOAT, impuestos ni pólizas todavía.</div>`;
@@ -1387,7 +1364,6 @@ REGLAS OBLIGATORIAS:
       }).join('');
     }
 
-    // TAB 3: LISTA DE MOTOS DEL GARAJE
     const bikesListEl = document.getElementById('configBikesList');
     bikesListEl.innerHTML = state.bikes.map(b => {
       const isCurrent = b.id === bike.id;
@@ -1545,8 +1521,8 @@ REGLAS OBLIGATORIAS:
       try {
         await navigator.clipboard.writeText(text);
         const btn = document.getElementById('btnCopyAiPrompt');
-        btn.textContent = '✓ Prompt copiado';
-        setTimeout(() => { btn.textContent = '📋 Copiar Prompt para IA'; }, 2000);
+        btn.textContent = 'Prompt copiado';
+        setTimeout(() => { btn.textContent = 'Copiar Prompt para IA'; }, 2000);
       } catch {
         document.getElementById('aiPromptPreview').select();
         document.execCommand('copy');
@@ -1977,7 +1953,7 @@ REGLAS OBLIGATORIAS:
         notes: document.getElementById('privNotes').value.trim()
       };
       saveState('● Mis datos guardados');
-      document.getElementById('privSavedStatus').textContent = '✓ Guardado localmente a las ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('privSavedStatus').textContent = 'Guardado localmente a las ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
       renderApp();
     });
 
