@@ -16,33 +16,58 @@
     otro: 'Otro'
   };
 
-  const DEFAULT_GENERAL_TASKS = [
-    { id: 'aceite', category: 'aceite', label: 'Cambio de aceite de motor (10W-40)', intervalKm: 3000, defaultChecked: true },
-    { id: 'filtro_aceite', category: 'filtro_aceite', label: 'Cambio de filtro de aceite', intervalKm: 5000, defaultChecked: true },
-    { id: 'presion_llantas', category: 'llantas', label: 'Calibración presión de llantas (29 / 33 PSI)', intervalKm: 1000, defaultChecked: true },
-    { id: 'cadena', category: 'arrastre', label: 'Limpieza, lubricación y holgura de cadena (30-40 mm)', intervalKm: 500, defaultChecked: true },
-    { id: 'frenos', category: 'frenos', label: 'Inspección de pastillas y líquido de frenos', intervalKm: 5000, defaultChecked: true },
-    { id: 'filtro_aire', category: 'filtro_aire', label: 'Inspección / limpieza de filtro de aire', intervalKm: 5000, defaultChecked: true },
-    { id: 'bujia', category: 'bujia', label: 'Inspección y calibración de bujía', intervalKm: 5000, defaultChecked: false },
-    { id: 'refrigerante', category: 'refrigerante', label: 'Revisión nivel de refrigerante y batería', intervalKm: 5000, defaultChecked: true }
-  ];
+  function getDefaultGeneralTasks(bike) {
+    const specs = bike?.specsRapidas || {};
+    const oilSpec = specs.aceite_motor ? ` (${specs.aceite_motor})` : '';
+    const tireSpec = (specs.presion_delantera || specs.presion_trasera)
+      ? ` (${specs.presion_delantera || '-'} / ${specs.presion_trasera || '-'})`
+      : '';
+    const chainSpec = specs.holgura_cadena ? ` (${specs.holgura_cadena})` : '';
+    const oilKm = Number(bike?.oilIntervalKm) || 3000;
+
+    return [
+      { id: 'aceite', category: 'aceite', label: `Cambio de aceite de motor${oilSpec}`, intervalKm: oilKm, defaultChecked: true },
+      { id: 'filtro_aceite', category: 'filtro_aceite', label: 'Cambio de filtro de aceite', intervalKm: 5000, defaultChecked: true },
+      { id: 'presion_llantas', category: 'llantas', label: `Calibración presión de llantas${tireSpec}`, intervalKm: 1000, defaultChecked: true },
+      { id: 'cadena', category: 'arrastre', label: `Limpieza, lubricación y holgura de cadena${chainSpec}`, intervalKm: 500, defaultChecked: true },
+      { id: 'frenos', category: 'frenos', label: 'Inspección de pastillas y líquido de frenos', intervalKm: 5000, defaultChecked: true },
+      { id: 'filtro_aire', category: 'filtro_aire', label: 'Inspección / limpieza de filtro de aire', intervalKm: 5000, defaultChecked: true },
+      { id: 'bujia', category: 'bujia', label: 'Inspección y calibración de bujía', intervalKm: 5000, defaultChecked: false },
+      { id: 'refrigerante', category: 'refrigerante', label: 'Revisión nivel de refrigerante y batería', intervalKm: 5000, defaultChecked: true }
+    ];
+  }
+
+  function getBikeGeneralTasks(bike) {
+    if (Array.isArray(bike?.planMantenimiento) && bike.planMantenimiento.length) {
+      const mapped = bike.planMantenimiento
+        .filter(item => item.incluido_en_general !== false)
+        .map((item, idx) => {
+          const cat = MAINT_CATEGORIES[item.categoria] ? item.categoria : 'otro';
+          return {
+            id: item.id || `task_${idx}`,
+            category: cat,
+            label: item.nombre || 'Revisión periódica',
+            intervalKm: parseNumericInput(item.cada_km) || 5000,
+            defaultChecked: (parseNumericInput(item.cada_km) || 5000) <= 5000
+          };
+        });
+      if (mapped.length) return mapped;
+    }
+    return getDefaultGeneralTasks(bike);
+  }
 
   const DEFAULT_MANUAL_SECTIONS = [
     {
-      categoria: 'Instrumentos y Comandos (Tablero LCD)',
+      categoria: 'Instrumentos y Comandos (Tablero)',
       diagrama_id: 'tablero_mandos',
       items: [
         {
-          titulo: 'Testigo VVA (7.400 rpm) e Indicador de Cambio (Shift Light)',
-          explicacion: 'Cuando el motor supera las 7.400 rpm se enciende el ícono "VVA" en la pantalla LCD: significa que entró la leva de alto rendimiento. El destello blanco superior indica el punto ideal para subir de marcha sin cortar inyección.'
+          titulo: 'Testigos de advertencia e indicador de marcha',
+          explicacion: 'Al girar la llave, los testigos de diagnóstico (ABS, falla de motor MIL, temperatura o presión de aceite) realizan una autocomprobación. Deben apagarse al encender el motor o superar los 10 km/h en el caso del ABS.'
         },
         {
-          titulo: 'Testigo ABS y Falla de Motor (MIL)',
-          explicacion: 'El testigo amarillo ABS enciende al girar la llave y debe apagarse al rodar a más de 10 km/h. Si permanece encendido o el testigo naranja de motor parpadea, indica un código de diagnóstico en sensores.'
-        },
-        {
-          titulo: 'Botones SEL y RESET',
-          explicacion: 'Con SEL cambias entre Odómetro (ODO), Trip 1, Trip 2, Trip F (reserva), consumo promedio y reloj. Manteniendo RESET ajustas el reloj y los 3 niveles de brillo del tablero.'
+          titulo: 'Botones de selección y reinicio (SEL / RESET)',
+          explicacion: 'Permiten alternar entre Odómetro total (ODO), parciales (Trip 1 / Trip 2), reserva (Trip F), reloj y ajuste de brillo del panel.'
         }
       ]
     },
@@ -51,12 +76,12 @@
       diagrama_id: 'caja_fusibles',
       items: [
         {
-          titulo: 'Caja de fusibles bajo el sillín',
-          explicacion: 'Protege cada circuito independiente: Principal (15A), Encendido (10A), Señalización (10A), Faro LED (7.5A), Ventilador radiador (7.5A), ABS (15A/7.5A) y Respaldo CCU Y-Connect (7.5A). Siempre incluye fusibles de repuesto en la misma tapa.'
+          titulo: 'Caja de fusibles y repuestos',
+          explicacion: 'Protege de forma independiente el circuito principal, encendido, señalización, iluminación, ventilador de radiador y módulo ABS. Reemplaza siempre por un fusible del mismo amperaje exacto.'
         },
         {
-          titulo: 'Orden seguro de conexión de batería (GTZ6V 12V 5Ah)',
-          explicacion: 'Para evitar chispazos contra el chasis, desconecta SIEMPRE primero el cable negativo (-) negro y luego el positivo (+) rojo. Al instalarla, conecta primero el positivo (+) y por último el negativo (-).'
+          titulo: 'Orden seguro de conexión de batería (12V)',
+          explicacion: 'Para evitar cortocircuitos contra el chasis, desconecta primero el borne negativo (-) y luego el positivo (+). Al instalarla, conecta primero el positivo (+) y por último el negativo (-).'
         }
       ]
     },
@@ -65,26 +90,26 @@
       diagrama_id: 'mandos_manillar',
       items: [
         {
-          titulo: 'Interruptor combinado Run / Off / Start',
-          explicacion: 'El mando derecho integra corte de corriente y botón de encendido en una sola pieza deslizante. Incluye bloqueo de seguridad: si hay una marcha metida con la pata lateral abajo y sin embrague, el motor no dará arranque.'
+          titulo: 'Interruptor de corte de encendido y arranque',
+          explicacion: 'El mando derecho integra el corte de emergencia (OFF / RUN) y el pulsador de arranque. El sistema bloquea el encendido si hay una marcha engranada con el caballete lateral desplegado y sin embrague accionado.'
         },
         {
-          titulo: 'Embrague asistido y antirrebote (A&S)',
-          explicacion: 'Suaviza la presión de la maneta izquierda en tráfico y evita que la llanta trasera rebote o se bloquee al bajar cambios rápidamente antes de una curva.'
+          titulo: 'Conmutador de luces, ráfaga (PASS) y direccionales',
+          explicacion: 'El mando izquierdo agrupa el gatillo de ráfaga de luz alta, selector de luz alta/baja, direccionales con cancelación central y claxon.'
         }
       ]
     },
     {
-      categoria: 'Puntos Clave de Inspección y Piezas',
+      categoria: 'Puntos Clave de Inspección y Torques',
       diagrama_id: 'puntos_mantenimiento',
       items: [
         {
-          titulo: 'Medición exacta de aceite y holgura de cadena',
-          explicacion: 'Para revisar el aceite en el visor derecho, mantén la moto totalmente vertical (no sobre la pata lateral). La cadena paso 428 debe tener entre 30 y 40 mm de juego vertical en su punto medio inferior.'
+          titulo: 'Medición de aceite y holgura de cadena',
+          explicacion: 'Verifica el nivel de aceite con la motocicleta totalmente vertical en suelo plano. Mide la holgura vertical de la cadena en el punto medio del tramo inferior entre el piñón y la corona.'
         },
         {
-          titulo: 'Torques de referencia rápida',
-          explicacion: 'Tapón de drenaje de aceite: 20 N·m · Tuerca de eje trasero: 59 N·m · Eje delantero: 40 N·m · Bujía NGK MR8E-9: 13 N·m.'
+          titulo: 'Torques de apriete principales',
+          explicacion: 'Respeta el torque del fabricante en el tapón de drenaje de aceite, bujía y tuercas de ejes delantero y trasero para evitar daños en roscas de aluminio.'
         }
       ]
     }
@@ -243,18 +268,19 @@
     const year = (document.getElementById('promptYear')?.value || '').trim() || '[AÑO]';
     const odo = parseNumericInput(document.getElementById('promptOdometer')?.value);
 
-    return `Actúa como un especialista técnico en motocicletas. Necesito que investigues el manual oficial de usuario y contrastes experiencias reales verificadas de múltiples propietarios para esta motocicleta:
+    return `Actúa como un especialista técnico en motocicletas. Investiga el manual oficial de usuario y contrasta experiencias reales verificadas de múltiples propietarios para esta motocicleta:
 - Marca: ${brand}
 - Modelo: ${model}
 - Año: ${year}
 
-REGLAS OBLIGATORIAS:
-1. Consulta los datos técnicos reales del manual del fabricante organizados por tablas (Motor, Chasis y Suspensión, Dimensiones y Capacidades).
-2. Incluye el plan de mantenimiento periódico por kilómetros y meses.
-3. Busca recomendaciones repetidas y verificadas de usuarios reales con esta misma moto y año.
-4. Incluye guías paso a paso para sillín, tapas laterales, batería/fusibles y filtro de aire.
-5. SEGURIDAD: Está PROHIBIDO incluir cédula, titular, placa, chasis o serial de motor.
-6. Responde ÚNICAMENTE con un bloque JSON válido:
+REGLAS OBLIGATORIAS PARA EL JSON:
+1. ESTILO: No uses ningún emoji en ninguna parte del JSON. Redacta de forma técnica, clara y directa.
+2. SEGURIDAD: Está PROHIBIDO incluir cédula, nombre del titular, placa, serial de chasis o serial de motor.
+3. FICHA TÉCNICA ("ficha_tecnica"): Agrupa los datos reales del manual en tablas ("Motor", "Chasis y Suspensión", "Frenos y Llantas", "Dimensiones y Capacidades", "Sistema Eléctrico").
+4. MANUAL DIDÁCTICO ("manual_adicionales"): Incluye exactamente 4 bloques usando estos 4 valores de "diagrama_id": "tablero_mandos", "caja_fusibles", "mandos_manillar" y "puntos_mantenimiento". Detalla testigos reales del tablero, amperajes de fusibles, orden de batería, mandos del manillar y torques oficiales de este modelo.
+5. PLAN DE MANTENIMIENTO ("plan_mantenimiento"): Usa únicamente estas categorías válidas en "categoria": "aceite", "filtro_aceite", "filtro_aire", "arrastre", "frenos", "llantas", "bujia", "refrigerante", "electrico".
+6. DESMONTAJE ("desmontaje"): Usa categorías como "Sillín", "Tapas laterales", "Batería y Fusibles", "Filtro de aire", "Carenado / Farola".
+7. Responde ÚNICAMENTE con un bloque JSON válido con esta estructura exacta:
 
 {
   "marca": "${brand}",
@@ -262,28 +288,94 @@ REGLAS OBLIGATORIAS:
   "anio": "${year}",
   "kilometraje_actual": ${odo},
   "intervalo_aceite_km": 3000,
+  "specs_rapidas": {
+    "aceite_motor": "Ej. 10W-40 Sintético (1.05 L con filtro)",
+    "presion_delantera": "Ej. 29 PSI",
+    "presion_trasera": "Ej. 33 PSI",
+    "holgura_cadena": "Ej. 30 - 40 mm",
+    "bujia": "Ej. NGK MR8E-9",
+    "bateria": "Ej. 12V 5Ah (GTZ6V)"
+  },
   "ficha_tecnica": {
     "Motor": [
       { "especificacion": "Tipo de motor", "detalle": "..." },
-      { "especificacion": "Cilindraje", "detalle": "..." }
+      { "especificacion": "Cilindraje", "detalle": "..." },
+      { "especificacion": "Potencia máxima", "detalle": "..." },
+      { "especificacion": "Torque máximo", "detalle": "..." },
+      { "especificacion": "Alimentación y transmisión", "detalle": "..." }
     ],
     "Chasis y Suspensión": [
+      { "especificacion": "Tipo de chasis", "detalle": "..." },
+      { "especificacion": "Suspensión delantera", "detalle": "..." },
+      { "especificacion": "Suspensión trasera", "detalle": "..." }
+    ],
+    "Frenos y Llantas": [
+      { "especificacion": "Freno delantero", "detalle": "..." },
+      { "especificacion": "Freno trasero", "detalle": "..." },
       { "especificacion": "Llanta delantera", "detalle": "..." },
       { "especificacion": "Llanta trasera", "detalle": "..." }
     ],
     "Dimensiones y Capacidades": [
       { "especificacion": "Capacidad de combustible", "detalle": "..." },
-      { "especificacion": "Aceite de motor", "detalle": "..." }
+      { "especificacion": "Capacidad de aceite", "detalle": "..." },
+      { "especificacion": "Peso en orden de marcha", "detalle": "..." }
+    ],
+    "Sistema Eléctrico": [
+      { "especificacion": "Batería", "detalle": "..." },
+      { "especificacion": "Bujía estándar", "detalle": "..." },
+      { "especificacion": "Iluminación", "detalle": "..." }
     ]
   },
+  "manual_adicionales": [
+    {
+      "categoria": "Instrumentos y Comandos (Tablero)",
+      "diagrama_id": "tablero_mandos",
+      "items": [
+        { "titulo": "Testigos e indicadores del tablero", "explicacion": "..." },
+        { "titulo": "Botones de configuración y viajes", "explicacion": "..." }
+      ]
+    },
+    {
+      "categoria": "Sistema Eléctrico, Batería y Fusibles",
+      "diagrama_id": "caja_fusibles",
+      "items": [
+        { "titulo": "Ubicación y amperaje de fusibles", "explicacion": "..." },
+        { "titulo": "Conexión segura de batería", "explicacion": "..." }
+      ]
+    },
+    {
+      "categoria": "Controles del Manillar y Conducción",
+      "diagrama_id": "mandos_manillar",
+      "items": [
+        { "titulo": "Mando derecho y bloqueo de seguridad", "explicacion": "..." },
+        { "titulo": "Mando izquierdo y embrague", "explicacion": "..." }
+      ]
+    },
+    {
+      "categoria": "Puntos Clave de Inspección y Torques",
+      "diagrama_id": "puntos_mantenimiento",
+      "items": [
+        { "titulo": "Medición de aceite y tensión de cadena", "explicacion": "..." },
+        { "titulo": "Torques oficiales (drenaje, ejes, bujía)", "explicacion": "..." }
+      ]
+    }
+  ],
   "plan_mantenimiento": [
-    { "id": "aceite_motor", "nombre": "Cambio de aceite de motor", "cada_km": 3000, "cada_meses": 6, "incluido_en_general": true, "detalle": "..." }
+    { "id": "aceite_motor", "categoria": "aceite", "nombre": "Cambio de aceite de motor", "cada_km": 3000, "cada_meses": 6, "incluido_en_general": true, "detalle": "..." },
+    { "id": "filtro_aceite", "categoria": "filtro_aceite", "nombre": "Cambio de filtro de aceite", "cada_km": 5000, "cada_meses": 6, "incluido_en_general": true, "detalle": "..." },
+    { "id": "filtro_aire", "categoria": "filtro_aire", "nombre": "Inspección o cambio de filtro de aire", "cada_km": 5000, "cada_meses": 6, "incluido_en_general": true, "detalle": "..." },
+    { "id": "cadena_arrastre", "categoria": "arrastre", "nombre": "Limpieza, lubricación y holgura de cadena", "cada_km": 500, "cada_meses": 1, "incluido_en_general": true, "detalle": "..." },
+    { "id": "frenos_liquido", "categoria": "frenos", "nombre": "Revisión de pastillas y líquido de frenos", "cada_km": 5000, "cada_meses": 6, "incluido_en_general": true, "detalle": "..." },
+    { "id": "presion_llantas", "categoria": "llantas", "nombre": "Calibración presión de llantas", "cada_km": 1000, "cada_meses": 1, "incluido_en_general": true, "detalle": "..." },
+    { "id": "bujia_encendido", "categoria": "bujia", "nombre": "Inspección y calibración de bujía", "cada_km": 5000, "cada_meses": 6, "incluido_en_general": false, "detalle": "..." },
+    { "id": "refrigerante_bat", "categoria": "refrigerante", "nombre": "Revisión de refrigerante y carga de batería", "cada_km": 5000, "cada_meses": 6, "incluido_en_general": true, "detalle": "..." }
   ],
   "recomendaciones_usuarios": [
     { "titulo": "...", "detalle": "...", "consenso": "Verificado por propietarios del modelo" }
   ],
   "desmontaje": [
-    { "categoria": "Sillín", "titulo": "Cómo retirar el sillín", "herramientas": "Llave", "pasos": ["Paso 1..."] }
+    { "categoria": "Sillín", "titulo": "Cómo retirar el sillín", "herramientas": "Llave de encendido", "pasos": ["Paso 1...", "Paso 2..."] },
+    { "categoria": "Batería y Fusibles", "titulo": "Acceso a batería y caja de fusibles", "herramientas": "Destornillador de estrella", "pasos": ["Paso 1...", "Paso 2..."] }
   ]
 }`;
   }
@@ -324,19 +416,38 @@ REGLAS OBLIGATORIAS:
       const initialKm = parseNumericInput(data.kilometraje_actual) || odoInput || 0;
       const oilInterval = parseNumericInput(data.intervalo_aceite_km) || 3000;
 
+      const specsRapidas = (data.specs_rapidas && typeof data.specs_rapidas === 'object')
+        ? {
+            aceite_motor: String(data.specs_rapidas.aceite_motor || '').trim(),
+            presion_delantera: String(data.specs_rapidas.presion_delantera || '').trim(),
+            presion_trasera: String(data.specs_rapidas.presion_trasera || '').trim(),
+            holgura_cadena: String(data.specs_rapidas.holgura_cadena || '').trim(),
+            bujia: String(data.specs_rapidas.bujia || '').trim(),
+            bateria: String(data.specs_rapidas.bateria || '').trim()
+          }
+        : {};
+
       const fichaTecnica = (data.ficha_tecnica && typeof data.ficha_tecnica === 'object')
         ? data.ficha_tecnica
         : buildFichaTablesFromLegacyManual(data.manual);
 
       const planMantenimiento = Array.isArray(data.plan_mantenimiento) && data.plan_mantenimiento.length
-        ? data.plan_mantenimiento
+        ? data.plan_mantenimiento.map((item, idx) => ({
+            id: String(item.id || `plan_${idx}`),
+            categoria: MAINT_CATEGORIES[item.categoria] ? item.categoria : 'otro',
+            nombre: String(item.nombre || 'Mantenimiento periódico'),
+            cada_km: parseNumericInput(item.cada_km) || 5000,
+            cada_meses: parseNumericInput(item.cada_meses) || 6,
+            incluido_en_general: item.incluido_en_general !== false,
+            detalle: String(item.detalle || '')
+          }))
         : [
-            { id: 'aceite_motor', nombre: 'Cambio de aceite de motor (10W-40)', cada_km: oilInterval, cada_meses: 6, incluido_en_general: true, detalle: 'Según intervalo recomendado del fabricante.' },
-            { id: 'filtro_aceite', nombre: 'Reemplazo de filtro de aceite', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Cambiar junto con el servicio general de 5.000 km.' },
-            { id: 'filtro_aire', nombre: 'Inspección / limpieza de filtro de aire', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Revisar estado cada 5.000 km.' },
-            { id: 'frenos_liquido', nombre: 'Revisión de pastillas y líquido de frenos', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Verificar desgaste de pastillas y nivel DOT 4.' },
-            { id: 'bujia_inspeccion', nombre: 'Inspección y calibración de bujía', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Limpiar y revisar calibración del electrodo.' },
-            { id: 'cadena_arrastre', nombre: 'Lubricación y tensión de cadena', cada_km: 500, cada_meses: 1, incluido_en_general: true, detalle: 'Mantener holgura entre 30 y 40 mm.' }
+            { id: 'aceite_motor', categoria: 'aceite', nombre: 'Cambio de aceite de motor', cada_km: oilInterval, cada_meses: 6, incluido_en_general: true, detalle: 'Según intervalo recomendado del fabricante.' },
+            { id: 'filtro_aceite', categoria: 'filtro_aceite', nombre: 'Reemplazo de filtro de aceite', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Cambiar junto con el servicio general.' },
+            { id: 'filtro_aire', categoria: 'filtro_aire', nombre: 'Inspección / limpieza de filtro de aire', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Revisar estado periódicamente.' },
+            { id: 'frenos_liquido', categoria: 'frenos', nombre: 'Revisión de pastillas y líquido de frenos', cada_km: 5000, cada_meses: 6, incluido_en_general: true, detalle: 'Verificar desgaste de pastillas y nivel de líquido.' },
+            { id: 'bujia_inspeccion', categoria: 'bujia', nombre: 'Inspección y calibración de bujía', cada_km: 5000, cada_meses: 6, incluido_en_general: false, detalle: 'Limpiar y revisar calibración del electrodo.' },
+            { id: 'cadena_arrastre', categoria: 'arrastre', nombre: 'Lubricación y tensión de cadena', cada_km: 500, cada_meses: 1, incluido_en_general: true, detalle: 'Limpiar, lubricar y verificar holgura.' }
           ];
 
       const newBike = {
@@ -348,6 +459,7 @@ REGLAS OBLIGATORIAS:
         odometer: initialKm,
         oilIntervalKm: oilInterval,
         lastOilChangeKm: 0,
+        specsRapidas,
         fichaTecnica,
         planMantenimiento,
         manualAdicionales: Array.isArray(data.manual_adicionales) && data.manual_adicionales.length
@@ -422,64 +534,86 @@ REGLAS OBLIGATORIAS:
     const currentMilestone = Math.floor(odo / 5000) * 5000;
     const generalPending = currentMilestone >= 5000 && lastGeneral.lastKm < (currentMilestone - 500);
 
-    const componentChecks = [
-      {
-        key: 'aceite',
-        title: 'Cambio de aceite de motor (10W-40)',
-        categories: ['aceite'],
-        intervalKm: oilInterval,
-        warnThresholdKm: 350,
-        note: `Cada ${oilInterval.toLocaleString('es-CO')} km según manual`
-      },
-      {
-        key: 'filtro_aceite',
-        title: 'Cambio de filtro de aceite',
-        categories: ['filtro_aceite'],
-        intervalKm: 5000,
-        warnThresholdKm: 400,
-        note: 'Cada 5.000 km'
-      },
-      {
-        key: 'filtro_aire',
-        title: 'Inspección / limpieza de filtro de aire',
-        categories: ['filtro_aire'],
-        intervalKm: 5000,
-        warnThresholdKm: 400,
-        note: 'Inspección cada 5.000 km · Reemplazo 12.000-15.000 km'
-      },
-      {
-        key: 'frenos',
-        title: 'Revisión de pastillas y líquido de frenos',
-        categories: ['frenos'],
-        intervalKm: 5000,
-        warnThresholdKm: 400,
-        note: 'Cada 5.000 km'
-      },
-      {
-        key: 'bujia',
-        title: 'Inspección y calibración de bujía',
-        categories: ['bujia'],
-        intervalKm: 5000,
-        warnThresholdKm: 400,
-        note: 'Inspección cada 5.000 km · Cambio cada 10.000 km'
-      },
-      {
-        key: 'arrastre',
-        title: 'Limpieza, lubricación y holgura de cadena',
-        categories: ['arrastre'],
-        intervalKm: 500,
-        warnThresholdKm: 100,
-        note: 'Cada 500 km (30-40 mm de holgura)'
-      },
-      {
-        key: 'refrigerante',
-        title: 'Revisión nivel de refrigerante y batería',
-        categories: ['refrigerante'],
-        intervalKm: 5000,
-        warnThresholdKm: 400,
-        note: 'Cada 5.000 km'
-      }
-    ];
+    const componentChecks = (Array.isArray(bike.planMantenimiento) && bike.planMantenimiento.length)
+      ? bike.planMantenimiento
+          .filter(p => p.categoria && p.categoria !== 'general' && p.categoria !== 'otro')
+          .map(p => {
+            const iv = parseNumericInput(p.cada_km) || 5000;
+            return {
+              key: p.id || p.categoria,
+              title: p.nombre,
+              categories: [p.categoria],
+              intervalKm: iv,
+              intervalMonths: parseNumericInput(p.cada_meses) || 6,
+              warnThresholdKm: Math.max(100, Math.round(iv * 0.1)),
+              note: p.detalle || `Cada ${iv.toLocaleString('es-CO')} km según manual`
+            };
+          })
+      : [
+          {
+            key: 'aceite',
+            title: 'Cambio de aceite de motor',
+            categories: ['aceite'],
+            intervalKm: oilInterval,
+            intervalMonths: 6,
+            warnThresholdKm: 350,
+            note: `Cada ${oilInterval.toLocaleString('es-CO')} km según manual`
+          },
+          {
+            key: 'filtro_aceite',
+            title: 'Cambio de filtro de aceite',
+            categories: ['filtro_aceite'],
+            intervalKm: 5000,
+            intervalMonths: 6,
+            warnThresholdKm: 400,
+            note: 'Cada 5.000 km'
+          },
+          {
+            key: 'filtro_aire',
+            title: 'Inspección / limpieza de filtro de aire',
+            categories: ['filtro_aire'],
+            intervalKm: 5000,
+            intervalMonths: 6,
+            warnThresholdKm: 400,
+            note: 'Cada 5.000 km'
+          },
+          {
+            key: 'frenos',
+            title: 'Revisión de pastillas y líquido de frenos',
+            categories: ['frenos'],
+            intervalKm: 5000,
+            intervalMonths: 6,
+            warnThresholdKm: 400,
+            note: 'Cada 5.000 km'
+          },
+          {
+            key: 'bujia',
+            title: 'Inspección y calibración de bujía',
+            categories: ['bujia'],
+            intervalKm: 5000,
+            intervalMonths: 6,
+            warnThresholdKm: 400,
+            note: 'Cada 5.000 km'
+          },
+          {
+            key: 'arrastre',
+            title: 'Limpieza, lubricación y holgura de cadena',
+            categories: ['arrastre'],
+            intervalKm: 500,
+            intervalMonths: 1,
+            warnThresholdKm: 100,
+            note: 'Cada 500 km'
+          },
+          {
+            key: 'refrigerante',
+            title: 'Revisión nivel de refrigerante y batería',
+            categories: ['refrigerante'],
+            intervalKm: 5000,
+            intervalMonths: 6,
+            warnThresholdKm: 400,
+            note: 'Cada 5.000 km'
+          }
+        ];
 
     const dueItems = [];
     componentChecks.forEach(chk => {
@@ -490,7 +624,8 @@ REGLAS OBLIGATORIAS:
       let overdueByTime = false;
       if (lastDate && chk.intervalKm >= 3000) {
         const elapsedDays = daysBetween(lastDate, todayISO());
-        if (elapsedDays !== null && elapsedDays >= 180) {
+        const maxDays = (chk.intervalMonths || 6) * 30;
+        if (elapsedDays !== null && elapsedDays >= maxDays) {
           overdueByTime = true;
         }
       }
@@ -649,7 +784,13 @@ REGLAS OBLIGATORIAS:
 
   /* ==================== DIAGRAMAS DIDÁCTICOS SVG DEL MANUAL ==================== */
 
-  function renderOfficialDiagramSvg(diagramId) {
+  function renderOfficialDiagramSvg(diagramId, bike) {
+    const specs = bike?.specsRapidas || {};
+    const batLabel = escapeHtml(specs.bateria || 'BATERÍA 12V');
+    const chainLabel = escapeHtml(specs.holgura_cadena || 'Holgura según manual');
+    const frontPsi = escapeHtml(specs.presion_delantera || 'Ver manual');
+    const rearPsi = escapeHtml(specs.presion_trasera || 'Ver manual');
+
     if (diagramId === 'tablero_mandos') {
       return `
         <div class="manual-diagram-box">
@@ -658,15 +799,15 @@ REGLAS OBLIGATORIAS:
             <rect x="52" y="34" width="436" height="112" rx="14" stroke="var(--accent)" stroke-width="1.5" fill="var(--paper)"/>
             <rect x="72" y="48" width="260" height="14" rx="4" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1"/>
             <rect x="72" y="48" width="185" height="14" rx="4" fill="var(--accent)"/>
-            <text x="74" y="75" fill="currentColor" font-size="10" font-family="monospace">RPM: 0 ---- 4 ---- 7.4 (VVA) ---- 11k</text>
-            <rect x="348" y="46" width="52" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-            <text x="374" y="61" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="bold" font-family="sans-serif">VVA</text>
+            <text x="74" y="75" fill="currentColor" font-size="10" font-family="monospace">TACÓMETRO RPM · ZONA ÓPTIMA / CORTE</text>
+            <rect x="348" y="46" width="56" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+            <text x="376" y="61" text-anchor="middle" fill="var(--accent-ink)" font-size="10" font-weight="bold" font-family="sans-serif">SHIFT</text>
             <text x="150" y="122" text-anchor="middle" fill="currentColor" font-size="38" font-weight="bold" font-family="monospace">084</text>
             <text x="205" y="122" fill="var(--muted)" font-size="11" font-family="sans-serif">km/h</text>
             <rect x="255" y="88" width="42" height="42" rx="8" stroke="currentColor" stroke-width="1.5"/>
             <text x="276" y="116" text-anchor="middle" fill="currentColor" font-size="22" font-weight="bold" font-family="monospace">4</text>
             <circle cx="430" cy="60" r="10" fill="var(--warn-bg)" stroke="var(--warn-ink)" stroke-width="1.3"/>
-            <text x="430" y="63" text-anchor="middle" fill="var(--warn-ink)" font-size="8" font-weight="bold">ABS</text>
+            <text x="430" y="63" text-anchor="middle" fill="var(--warn-ink)" font-size="8" font-weight="bold">MIL</text>
             <circle cx="462" cy="60" r="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>
             <text x="462" y="63" text-anchor="middle" fill="var(--accent-ink)" font-size="9" font-weight="bold">N</text>
             <rect x="348" y="108" width="54" height="22" rx="6" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1.2"/>
@@ -674,7 +815,7 @@ REGLAS OBLIGATORIAS:
             <rect x="414" y="108" width="58" height="22" rx="6" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1.2"/>
             <text x="443" y="123" text-anchor="middle" fill="currentColor" font-size="10" font-weight="bold">RESET</text>
           </svg>
-          <div class="manual-diagram-caption">Esquema oficial del panel multifunción LCD: zona VVA (&gt;7.400 rpm), marcha engranada, testigos ABS/Neutro y botones SEL/RESET.</div>
+          <div class="manual-diagram-caption">Esquema de referencia del panel de instrumentos: tacómetro, velocímetro, marcha engranada, testigos de diagnóstico y botones SEL/RESET.</div>
         </div>
       `;
     }
@@ -684,23 +825,23 @@ REGLAS OBLIGATORIAS:
         <div class="manual-diagram-box">
           <svg viewBox="0 0 540 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama batería y caja de fusibles">
             <rect x="30" y="25" width="190" height="125" rx="12" fill="var(--sidebar)" stroke="currentColor" stroke-width="1.8"/>
-            <text x="125" y="50" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">BATERÍA GTZ6V (12V 5Ah)</text>
+            <text x="125" y="50" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">${batLabel}</text>
             <rect x="48" y="66" width="64" height="36" rx="6" fill="var(--danger-bg)" stroke="var(--danger-ink)" stroke-width="1.4"/>
-            <text x="80" y="88" text-anchor="middle" fill="var(--danger-ink)" font-size="12" font-weight="bold">(+) 1° Conectar</text>
+            <text x="80" y="88" text-anchor="middle" fill="var(--danger-ink)" font-size="11" font-weight="bold">(+) 1° Conectar</text>
             <rect x="136" y="66" width="66" height="36" rx="6" fill="var(--chip-bg)" stroke="currentColor" stroke-width="1.4"/>
-            <text x="169" y="88" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">(-) 1° Quitar</text>
-            <text x="125" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">Ubicada directamente bajo el sillín</text>
+            <text x="169" y="88" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">(-) 1° Quitar</text>
+            <text x="125" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">Secuencia segura de bornes</text>
             <rect x="245" y="25" width="265" height="125" rx="12" fill="var(--sidebar)" stroke="var(--accent)" stroke-width="1.8"/>
-            <text x="377" y="48" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">CAJA DE FUSIBLES (AMPERAJES)</text>
-            <rect x="262" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="289" y="80" text-anchor="middle" fill="currentColor" font-size="10">15A Main</text>
-            <rect x="323" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="350" y="80" text-anchor="middle" fill="currentColor" font-size="10">10A Ign.</text>
-            <rect x="384" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="411" y="80" text-anchor="middle" fill="currentColor" font-size="10">10A Señal</text>
-            <rect x="445" y="60" width="50" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="470" y="80" text-anchor="middle" fill="currentColor" font-size="10">7.5A LED</text>
-            <rect x="262" y="102" width="72" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="298" y="122" text-anchor="middle" fill="currentColor" font-size="10">7.5A Vent.</text>
-            <rect x="342" y="102" width="72" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="378" y="122" text-anchor="middle" fill="currentColor" font-size="10">15A ABS</text>
-            <rect x="422" y="102" width="73" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="458" y="122" text-anchor="middle" fill="var(--accent-ink)" font-size="10">7.5A CCU</text>
+            <text x="377" y="48" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">CAJA DE FUSIBLES Y RESPALDOS</text>
+            <rect x="262" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="289" y="80" text-anchor="middle" fill="currentColor" font-size="10">Main</text>
+            <rect x="323" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="350" y="80" text-anchor="middle" fill="currentColor" font-size="10">Ignición</text>
+            <rect x="384" y="60" width="54" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="411" y="80" text-anchor="middle" fill="currentColor" font-size="10">Señal</text>
+            <rect x="445" y="60" width="50" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="470" y="80" text-anchor="middle" fill="currentColor" font-size="10">Luces</text>
+            <rect x="262" y="102" width="72" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="298" y="122" text-anchor="middle" fill="currentColor" font-size="10">Ventilador</text>
+            <rect x="342" y="102" width="72" height="32" rx="5" fill="var(--paper)" stroke="currentColor"/><text x="378" y="122" text-anchor="middle" fill="currentColor" font-size="10">ABS</text>
+            <rect x="422" y="102" width="73" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="458" y="122" text-anchor="middle" fill="var(--accent-ink)" font-size="10">Repuesto</text>
           </svg>
-          <div class="manual-diagram-caption">Orden de desconexión de bornes y mapa de fusibles bajo el asiento (incluye circuito CCU Y-Connect).</div>
+          <div class="manual-diagram-caption">Orden de desconexión de bornes y distribución de circuitos protegidos por fusibles.</div>
         </div>
       `;
     }
@@ -731,23 +872,23 @@ REGLAS OBLIGATORIAS:
       <div class="manual-diagram-box">
         <svg viewBox="0 0 540 165" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama puntos de inspección">
           <rect x="30" y="22" width="230" height="120" rx="12" fill="var(--sidebar)" stroke="currentColor" stroke-width="1.6"/>
-          <text x="145" y="46" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">HOLGURA DE CADENA (428)</text>
+          <text x="145" y="46" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">HOLGURA DE CADENA</text>
           <circle cx="75" cy="95" r="18" stroke="currentColor" stroke-width="2"/>
           <circle cx="215" cy="95" r="24" stroke="currentColor" stroke-width="2"/>
           <line x1="75" y1="77" x2="215" y2="71" stroke="currentColor" stroke-width="2"/>
           <line x1="75" y1="113" x2="215" y2="119" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="4 3"/>
-          <text x="145" y="102" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="bold">30.0 - 40.0 mm</text>
+          <text x="145" y="102" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="bold">${chainLabel}</text>
 
           <rect x="280" y="22" width="230" height="120" rx="12" fill="var(--sidebar)" stroke="var(--accent)" stroke-width="1.6"/>
-          <text x="395" y="46" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">VISOR DE ACEITE Y LLANTAS</text>
+          <text x="395" y="46" text-anchor="middle" fill="var(--accent-ink)" font-size="12" font-weight="bold">NIVEL DE ACEITE Y LLANTAS</text>
           <circle cx="330" cy="94" r="24" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
           <path d="M308 98 A24 24 0 0 0 352 98 Z" fill="var(--warn-ink)"/>
           <line x1="312" y1="84" x2="348" y2="84" stroke="var(--accent)" stroke-width="1.2"/>
           <text x="395" y="84" fill="currentColor" font-size="11">• Nivel entre MIN y MAX</text>
-          <text x="395" y="102" fill="currentColor" font-size="11">• Delantera: 29 PSI</text>
-          <text x="395" y="120" fill="currentColor" font-size="11">• Trasera: 33 PSI</text>
+          <text x="395" y="102" fill="currentColor" font-size="11">• Delantera: ${frontPsi}</text>
+          <text x="395" y="120" fill="currentColor" font-size="11">• Trasera: ${rearPsi}</text>
         </svg>
-        <div class="manual-diagram-caption">Referencia visual de tensión de cadena en punto medio, visor de nivel de aceite y presiones en frío.</div>
+        <div class="manual-diagram-caption">Referencia visual de tensión de cadena en punto medio, nivel de aceite y presiones en frío.</div>
       </div>
     `;
   }
@@ -845,7 +986,16 @@ REGLAS OBLIGATORIAS:
   function renderResumen(bike) {
     document.getElementById('bikeHeroMeta').textContent = `${bike.marca.toUpperCase()} · MODELO ${bike.anio || 'N/A'}`;
     document.getElementById('bikeHeroTitle').textContent = `${bike.marca} ${bike.modelo}`;
-    document.getElementById('bikeHeroQuickSpecs').textContent = `Odómetro actual: ${formatKm(bike.odometer)} · Llantas: 29 / 33 PSI · Aceite: 10W-40`;
+
+    const specs = bike.specsRapidas || {};
+    const quickParts = [`Odómetro actual: ${formatKm(bike.odometer)}`];
+    if (specs.presion_delantera || specs.presion_trasera) {
+      quickParts.push(`Llantas: ${specs.presion_delantera || '-'} / ${specs.presion_trasera || '-'}`);
+    }
+    if (specs.aceite_motor) {
+      quickParts.push(`Aceite: ${specs.aceite_motor}`);
+    }
+    document.getElementById('bikeHeroQuickSpecs').textContent = quickParts.join(' · ');
 
     const evalAlerts = evaluateMaintenanceAlerts(bike);
     const rtm = evaluateTecnomecanica(bike);
@@ -1222,7 +1372,7 @@ REGLAS OBLIGATORIAS:
             </div>
           </div>
 
-          ${renderOfficialDiagramSvg(sec.diagrama_id)}
+          ${renderOfficialDiagramSvg(sec.diagrama_id, bike)}
 
           <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
             ${sec.items.map(it => `
@@ -1386,8 +1536,9 @@ REGLAS OBLIGATORIAS:
   function renderGeneralChecklistBuilder(bike) {
     const odo = Number(bike.odometer) || 0;
     const container = document.getElementById('generalChecklistItems');
+    const tasks = getBikeGeneralTasks(bike);
 
-    container.innerHTML = DEFAULT_GENERAL_TASKS.map(task => {
+    container.innerHTML = tasks.map(task => {
       const { lastKm } = getLastServiceKmForCategories(bike, [task.category]);
       const isDue = (odo - lastKm) >= task.intervalKm || task.defaultChecked;
       return `
